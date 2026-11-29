@@ -27,7 +27,8 @@ struct AboutView: View {
    @State private var isRestoringPurchases = false
    @State private var restoreMessage: String?
    @State private var copiedDiscount = false
-   @State private var showingSubscriptionManagement = false
+   @State private var isLoadingSubscriptionManagement = false
+   @State private var subscriptionManagementError = false
    
    // State variables for app statistics
    @State private var appStats: AppStats?
@@ -190,6 +191,39 @@ struct AboutView: View {
       UIApplication.shared.open(url)
    }
 
+   @MainActor
+   private func manageSubscription() async {
+      guard let productID = userModel.customerInfo?.entitlements[Constants.entitlementID]?.productIdentifier else {
+         subscriptionManagementError = true
+         return
+      }
+
+      isLoadingSubscriptionManagement = true
+      defer { isLoadingSubscriptionManagement = false }
+      do {
+         let products = try await Product.products(for: [productID])
+         guard let groupID = products.first?.subscription?.subscriptionGroupID else {
+            subscriptionManagementError = true
+            return
+         }
+         guard let scene = UIApplication.shared.connectedScenes
+            .compactMap({ $0 as? UIWindowScene })
+            .first(where: { $0.activationState == .foregroundActive }) else {
+            subscriptionManagementError = true
+            return
+         }
+         #if DEBUG
+         print("Subscription management: product=\(productID), group=\(groupID)")
+         #endif
+         try await AppStore.showManageSubscriptions(in: scene, subscriptionGroupID: groupID)
+      } catch {
+         #if DEBUG
+         print("Subscription management failed: \(error)")
+         #endif
+         subscriptionManagementError = true
+      }
+   }
+
    private func restorePurchases() {
       isRestoringPurchases = true
       Purchases.shared.restorePurchases { customerInfo, error in
@@ -254,10 +288,15 @@ struct AboutView: View {
             Section("Premium") {
                if userModel.subscriptionActive {
                   Button {
-                     showingSubscriptionManagement = true
+                     Task { await manageSubscription() }
                   } label: {
-                     Label("Manage subscription", systemImage: "creditcard")
+                     HStack {
+                        Label("Manage subscription", systemImage: "creditcard")
+                        Spacer()
+                        if isLoadingSubscriptionManagement { ProgressView() }
+                     }
                   }
+                  .disabled(isLoadingSubscriptionManagement)
                } else {
                   NavigationLink {
                      PaywallView(displayCloseButton: false)
@@ -334,7 +373,11 @@ struct AboutView: View {
                })
             }
          }
-         .manageSubscriptionsSheet(isPresented: $showingSubscriptionManagement)
+         .alert("Unable to open subscription", isPresented: $subscriptionManagementError) {
+            Button("OK", role: .cancel) { }
+         } message: {
+            Text("AWSary couldn’t open subscription management. Check your connection and Apple Account, then try again.")
+         }
          .alert("Restore Purchases", isPresented: Binding(
             get: { restoreMessage != nil },
             set: { if !$0 { restoreMessage = nil } }
