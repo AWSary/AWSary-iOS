@@ -23,6 +23,11 @@ struct AboutView: View {
    @Query var cachedStats: [CachedAppStats]
    
    @State private var previewService: awsService?
+   @ObservedObject private var userModel = UserViewModel.shared
+   @State private var isRestoringPurchases = false
+   @State private var restoreMessage: String?
+   @State private var copiedDiscount = false
+   @State private var showingSubscriptionManagement = false
    
    // State variables for app statistics
    @State private var appStats: AppStats?
@@ -185,6 +190,25 @@ struct AboutView: View {
       UIApplication.shared.open(url)
    }
 
+   private func restorePurchases() {
+      isRestoringPurchases = true
+      Purchases.shared.restorePurchases { customerInfo, error in
+         DispatchQueue.main.async {
+            isRestoringPurchases = false
+            if let error {
+               restoreMessage = error.localizedDescription
+            } else if let customerInfo {
+               userModel.customerInfo = customerInfo
+               restoreMessage = userModel.subscriptionActive
+                  ? "Your AWSary Premium subscription has been restored."
+                  : "No active subscription was found for your Apple Account."
+            } else {
+               restoreMessage = "Unable to restore purchases. Please try again."
+            }
+         }
+      }
+   }
+
    var body: some View {
       NavigationStack {
          List {
@@ -212,57 +236,93 @@ struct AboutView: View {
             }
 
             Section {
-               NavigationLink {
-                  AboutSettingsDetailsView(
-                     showServiceLogoName: Binding(
-                        get: { awsServiceLogoWithLabel },
-                        set: { updateSetting(key: "awsServiceLogoWithLabel", boolValue: $0) }
-                     ),
-                     previewService: previewService,
-                     appStats: appStats
-                  )
-               } label: {
-                  AboutNavigationRow(
-                     title: "Preferences & Premium",
-                     subtitle: "Service logos and your subscription",
-                     systemImage: "gearshape.fill"
-                  )
+               Toggle("Show name on service logo", isOn: Binding(
+                  get: { awsServiceLogoWithLabel },
+                  set: { updateSetting(key: "awsServiceLogoWithLabel", boolValue: $0) }
+               ))
+               if let previewService {
+                  AWSserviceImagePlaceHolderView(service: previewService, showLabel: awsServiceLogoWithLabel)
+                     .frame(maxWidth: .infinity, minHeight: 120)
+                     .accessibilityLabel("Service logo preview: \(previewService.name)")
                }
+            } header: {
+               Text("Service logos")
+            } footer: {
+               Text("Choose whether service names appear on logos, including when you drag them into a drawing app.")
+            }
 
+            Section("Premium") {
+               if userModel.subscriptionActive {
+                  Button {
+                     showingSubscriptionManagement = true
+                  } label: {
+                     Label("Manage subscription", systemImage: "creditcard")
+                  }
+               } else {
+                  NavigationLink {
+                     PaywallView(displayCloseButton: false)
+                  } label: {
+                     Label("Get AWSary Premium", systemImage: "sparkles")
+                  }
+               }
+               Button(action: restorePurchases) {
+                  HStack {
+                     Label("Restore purchases", systemImage: "arrow.triangle.2.circlepath")
+                     Spacer()
+                     if isRestoringPurchases { ProgressView() }
+                  }
+               }
+               .disabled(isRestoringPurchases)
+
+               Link(destination: awsaryRemoteURL(appStats?.merchStoreURLString, fallback: "https://bit.ly/awsary-merch")) {
+                  Label("AWSary merch store", systemImage: "storefront")
+               }
+               if userModel.subscriptionActive {
+                  let discountCode = appStats?.premiumDiscountCode ?? "GSC293ZEQD"
+                  let discountLabel = appStats?.premiumDiscountLabel ?? "10% discount on AWSary merch"
+                  Button {
+                     UIPasteboard.general.string = discountCode
+                     copiedDiscount = true
+                  } label: {
+                     Label("\(discountLabel): \(discountCode)", systemImage: "doc.on.doc")
+                  }
+               }
+            }
+
+            Section("Support") {
+               Button(action: sendFeedback) {
+                  Label("Send feedback by email", systemImage: "envelope")
+               }
+               Button(action: openAppReview) {
+                  Label {
+                     VStack(alignment: .leading, spacing: 3) {
+                        Text("Rate AWSary on the App Store")
+                        if let ratingInfo = appStats?.ratings {
+                           Text(ratingInfo.displayMessage).font(.caption).foregroundStyle(.secondary)
+                        }
+                     }
+                  } icon: {
+                     Image(systemName: "star")
+                  }
+               }
+            }
+
+            Section {
                NavigationLink {
                   AboutAWSaryDetailsView(appStats: appStats)
                } label: {
-                  AboutNavigationRow(
-                     title: "About AWSary",
-                     subtitle: "The story and the person behind the app",
-                     systemImage: "person.crop.circle"
-                  )
+                  Label("About AWSary", systemImage: "info.circle")
                }
-
-               NavigationLink {
-                  AboutContactDetailsView(
-                     ratingInfo: appStats?.ratings,
-                     isLoadingStats: isLoadingStats,
-                     openReview: openAppReview,
-                     sendFeedback: sendFeedback
-                  )
-               } label: {
-                  AboutNavigationRow(
-                     title: "Contact & Feedback",
-                     subtitle: "Get help or share what you think",
-                     systemImage: "envelope.fill"
-                  )
+               Link(destination: awsaryRemoteURL(appStats?.privacyPolicyURLString, fallback: "https://tig.pt/awsary-privacy")) {
+                  Label("Privacy policy", systemImage: "hand.raised")
                }
-
-               NavigationLink {
-                  AboutLegalDetailsView(appStats: appStats)
-               } label: {
-                  AboutNavigationRow(
-                     title: "Legal",
-                     subtitle: "Terms of use and privacy policy",
-                     systemImage: "checkmark.shield.fill"
-                  )
+               Link(destination: awsaryRemoteURL(appStats?.termsOfUseURLString, fallback: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula")) {
+                  Label("Terms of use", systemImage: "doc.text")
                }
+            } header: {
+               Text("About")
+            } footer: {
+               Text("Version \(Bundle.main.appVersionLong) (\(Bundle.main.appBuild))")
             }
          }
          .navigationTitle("Settings")
@@ -273,6 +333,18 @@ struct AboutView: View {
                   dismiss()
                })
             }
+         }
+         .manageSubscriptionsSheet(isPresented: $showingSubscriptionManagement)
+         .alert("Restore Purchases", isPresented: Binding(
+            get: { restoreMessage != nil },
+            set: { if !$0 { restoreMessage = nil } }
+         )) {
+            Button("OK", role: .cancel) { restoreMessage = nil }
+         } message: {
+            Text(restoreMessage ?? "")
+         }
+         .alert("Discount code copied", isPresented: $copiedDiscount) {
+            Button("OK", role: .cancel) { }
          }
          .onAppear {
             // Keep the same preview service when returning from a detail screen.
@@ -316,31 +388,6 @@ private struct AWSarySettingsToolbar: ViewModifier {
    }
 }
 
-private struct AboutNavigationRow: View {
-   let title: String
-   let subtitle: String
-   let systemImage: String
-
-   var body: some View {
-      HStack(spacing: 14) {
-         Image(systemName: systemImage)
-            .font(.headline)
-            .foregroundStyle(.white)
-            .frame(width: 34, height: 34)
-            .background(Color(red: 0.357, green: 0.361, blue: 1.0).gradient, in: RoundedRectangle(cornerRadius: 9))
-
-         VStack(alignment: .leading, spacing: 3) {
-            Text(title)
-               .font(.body.weight(.medium))
-            Text(subtitle)
-               .font(.caption)
-               .foregroundStyle(.secondary)
-         }
-      }
-      .padding(.vertical, 4)
-   }
-}
-
 private struct AboutAWSaryDetailsView: View {
    let appStats: AppStats?
 
@@ -361,179 +408,8 @@ private struct AboutAWSaryDetailsView: View {
                Label("Help develop AWSary on GitHub", systemImage: "chevron.left.forwardslash.chevron.right")
             }
          }
-
-         Section("App information") {
-            LabeledContent("Version", value: Bundle.main.appVersionLong)
-            LabeledContent("Build", value: Bundle.main.appBuild)
-         }
       }
       .navigationTitle("About AWSary")
-      .navigationBarTitleDisplayMode(.inline)
-   }
-}
-
-private struct AboutSettingsDetailsView: View {
-   @Binding var showServiceLogoName: Bool
-   let previewService: awsService?
-   let appStats: AppStats?
-   @ObservedObject private var userModel = UserViewModel.shared
-   @State private var isRestoringPurchases = false
-   @State private var restoreMessage: String?
-
-   var body: some View {
-      List {
-         Section {
-            Toggle("Show name on service logo", isOn: $showServiceLogoName)
-            if let previewService {
-               AWSserviceImagePlaceHolderView(service: previewService, showLabel: showServiceLogoName)
-                  .frame(maxWidth: .infinity, minHeight: 160)
-                  .padding(.vertical, 8)
-                  .accessibilityLabel("Service logo preview: \(previewService.name)")
-            }
-         } header: {
-            Text("Service logos")
-         } footer: {
-            Text("Choose whether service names appear on logos, including when you drag them into a drawing app.")
-         }
-
-         Section("AWSary Premium") {
-            Link(destination: awsaryRemoteURL(appStats?.merchStoreURLString, fallback: "https://bit.ly/awsary-merch")) {
-               Label("AWSary Merch Store", systemImage: "storefront")
-            }
-
-            if userModel.subscriptionActive {
-               let discountCode = appStats?.premiumDiscountCode ?? "GSC293ZEQD"
-               let discountLabel = appStats?.premiumDiscountLabel ?? "10% Discount on AWSary Merch Store"
-               Button {
-                  UIPasteboard.general.string = discountCode
-               } label: {
-                  Label("\(discountLabel): \(discountCode)", systemImage: "doc.on.doc")
-               }
-            }
-
-            if userModel.subscriptionActive {
-               Link(destination: awsaryRemoteURL(nil, fallback: "https://apps.apple.com/account/subscriptions")) {
-                  Label("Manage Subscription", systemImage: "creditcard")
-               }
-            } else {
-               NavigationLink {
-                  PaywallView(displayCloseButton: true)
-               } label: {
-                  Label("Get AWSary Premium", systemImage: "sparkles")
-               }
-            }
-
-            Button(action: restorePurchases) {
-               HStack {
-                  Label("Restore Purchases", systemImage: "arrow.triangle.2.circlepath")
-                  Spacer()
-                  if isRestoringPurchases {
-                     ProgressView()
-                  }
-               }
-            }
-            .disabled(isRestoringPurchases)
-         }
-      }
-      .navigationTitle("Preferences & Premium")
-      .navigationBarTitleDisplayMode(.inline)
-      .alert("Restore Purchases", isPresented: Binding(
-         get: { restoreMessage != nil },
-         set: { if !$0 { restoreMessage = nil } }
-      )) {
-         Button("OK", role: .cancel) { restoreMessage = nil }
-      } message: {
-         Text(restoreMessage ?? "")
-      }
-   }
-
-   private func restorePurchases() {
-      isRestoringPurchases = true
-      Purchases.shared.restorePurchases { customerInfo, error in
-         DispatchQueue.main.async {
-            isRestoringPurchases = false
-            if let error {
-               restoreMessage = error.localizedDescription
-            } else if let customerInfo {
-               userModel.customerInfo = customerInfo
-               restoreMessage = userModel.subscriptionActive
-                  ? "Your AWSary Premium subscription has been restored."
-                  : "No active subscription was found for your Apple Account."
-            } else {
-               restoreMessage = "Unable to restore purchases. Please try again."
-            }
-         }
-      }
-   }
-}
-
-private struct AboutContactDetailsView: View {
-   let ratingInfo: RatingInfo?
-   let isLoadingStats: Bool
-   let openReview: () -> Void
-   let sendFeedback: () -> Void
-
-   var body: some View {
-      List {
-         Section("Feedback") {
-            Button(action: openReview) {
-               Label {
-                  VStack(alignment: .leading, spacing: 3) {
-                     Text("Rate AWSary")
-                     ratingMessage
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                  }
-               } icon: {
-                  Image(systemName: "star.fill")
-               }
-            }
-
-            Button(action: sendFeedback) {
-               Label {
-                  VStack(alignment: .leading, spacing: 3) {
-                     Text("Send Feedback")
-                     Text("Feedback emails are lovely to read!")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                  }
-               } icon: {
-                  Image(systemName: "envelope.fill")
-               }
-            }
-         }
-      }
-      .navigationTitle("Contact & Feedback")
-      .navigationBarTitleDisplayMode(.inline)
-   }
-
-   @ViewBuilder
-   private var ratingMessage: some View {
-      if let ratingInfo {
-         Text(ratingInfo.displayMessage)
-      } else if isLoadingStats {
-         Text("Loading rating info…")
-      } else {
-         Text("Be one of the first to rate this version.")
-      }
-   }
-}
-
-private struct AboutLegalDetailsView: View {
-   let appStats: AppStats?
-
-   var body: some View {
-      List {
-         Section {
-            Link(destination: awsaryRemoteURL(appStats?.termsOfUseURLString, fallback: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula")) {
-               Label("Terms of Use (EULA)", systemImage: "doc.text")
-            }
-            Link(destination: awsaryRemoteURL(appStats?.privacyPolicyURLString, fallback: "https://tig.pt/awsary-privacy")) {
-               Label("Privacy Policy", systemImage: "hand.raised.fill")
-            }
-         }
-      }
-      .navigationTitle("Legal")
       .navigationBarTitleDisplayMode(.inline)
    }
 }
