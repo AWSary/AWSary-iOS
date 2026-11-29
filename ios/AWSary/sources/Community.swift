@@ -93,10 +93,10 @@ public struct Community: View {
             .onChange(of: selectedDirectory) {
                 searchText = ""
             }
-            .onChange(of: requestedHeroID) {
+            .onChange(of: requestedHeroID, initial: true) {
                 openRequestedHeroIfPossible()
             }
-            .onChange(of: requestedUserGroupID) {
+            .onChange(of: requestedUserGroupID, initial: true) {
                 openRequestedUserGroupIfPossible()
             }
             .onChange(of: memberStore.members.count) {
