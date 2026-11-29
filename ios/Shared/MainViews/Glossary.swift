@@ -73,7 +73,7 @@ struct Glossary: View {
                  .refreshable {
                     AwsServices().refresh()
                  }
-                 .onChange(of: requestedServiceID) {
+                 .onChange(of: requestedServiceID, initial: true) {
                     openRequestedServiceIfPossible()
                  }
                  .onChange(of: awsServices.services.count) {

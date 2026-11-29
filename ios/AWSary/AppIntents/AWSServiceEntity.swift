@@ -4,15 +4,12 @@ import Foundation
 import UIKit
 import UniformTypeIdentifiers
 
-struct AWSServiceEntity: IndexedEntity, URLRepresentableEntity {
+struct AWSServiceEntity: IndexedEntity {
     static var typeDisplayRepresentation = TypeDisplayRepresentation(
         name: "AWS Service",
         synonyms: ["AWS glossary item", "AWS product"]
     )
     static var defaultQuery = AWSServiceEntityQuery()
-    static var urlRepresentation: URLRepresentation {
-        "awsary://service/\(.id)"
-    }
 
     let id: Int
     let name: String

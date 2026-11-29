@@ -4,7 +4,7 @@ import Foundation
 struct OpenAWSServiceIntent: OpenIntent {
     static var title: LocalizedStringResource = "Open AWS Service in AWSary"
     static var description = IntentDescription("Opens an AWS service glossary entry in AWSary.")
-    static var supportedModes: IntentModes { .foreground(.dynamic) }
+    static var supportedModes: IntentModes { .foreground(.immediate) }
 
     @Parameter(title: "Service")
     var target: AWSServiceEntity

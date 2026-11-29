@@ -3,15 +3,12 @@ import CoreSpotlight
 import Foundation
 import UniformTypeIdentifiers
 
-struct AWSHeroEntity: IndexedEntity, URLRepresentableEntity {
+struct AWSHeroEntity: IndexedEntity {
     static var typeDisplayRepresentation = TypeDisplayRepresentation(
         name: "AWS Hero",
         synonyms: ["AWS community hero", "AWS community member"]
     )
     static var defaultQuery = AWSHeroEntityQuery()
-    static var urlRepresentation: URLRepresentation {
-        "awsary://hero/\(.id)"
-    }
 
     let id: String
     let name: String
