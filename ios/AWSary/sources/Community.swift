@@ -560,7 +560,7 @@ struct CommunityUserGroupDetailView: View {
                     ForEach(userGroup.links.filter { $0.url != userGroup.joinURL }) { link in
                         if let url = URL(string: link.url) {
                             Link(destination: url) {
-                                CommunityLinkRow(label: link.label, systemImage: "link")
+                                CommunityLinkRow(label: link.label, systemImage: communityLinkSymbol(label: link.label, url: url))
                             }
                         }
                     }
@@ -661,7 +661,7 @@ struct CommunityMemberDetailView: View {
                     ForEach(member.links) { link in
                         if let url = URL(string: link.url) {
                             Link(destination: url) {
-                                CommunityLinkRow(label: link.label, systemImage: "link")
+                                CommunityLinkRow(label: link.label, systemImage: communityLinkSymbol(label: link.label, url: url))
                             }
                         }
                     }
@@ -691,6 +691,28 @@ private struct CommunityTagFlow: View {
             }
         }
     }
+}
+
+private func communityLinkSymbol(label: String, url: URL) -> String {
+    let host = (url.host ?? "").lowercased()
+    func isDomain(_ domain: String) -> Bool {
+        host == domain || host.hasSuffix("." + domain)
+    }
+
+    if isDomain("github.com") { return "chevron.left.forwardslash.chevron.right" }
+    if isDomain("linkedin.com") { return "person.crop.rectangle" }
+    if isDomain("twitter.com") || isDomain("x.com") { return "bubble.left.and.bubble.right" }
+    if isDomain("youtube.com") || isDomain("youtu.be") { return "play.rectangle" }
+    if isDomain("instagram.com") { return "camera" }
+    if isDomain("facebook.com") || isDomain("fb.com") { return "person.2" }
+    if isDomain("tiktok.com") { return "music.note" }
+    if isDomain("meetup.com") { return "person.3" }
+    if isDomain("medium.com") || isDomain("dev.to") { return "text.alignleft" }
+
+    let normalizedLabel = label.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    if normalizedLabel.contains("blog") { return "text.alignleft" }
+    if normalizedLabel.contains("website") || normalizedLabel == "personal" { return "globe" }
+    return "link"
 }
 
 private struct CommunityLinkRow: View {
