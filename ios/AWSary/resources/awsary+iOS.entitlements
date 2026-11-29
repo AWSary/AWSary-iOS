@@ -6,7 +6,6 @@
 	<array>
 		<string>webcredentials:awsary.com</string>
 		<string>applinks:awsary.com</string>
-		<string>appclips:awsary.com</string>
 	</array>
 </dict>
 </plist>

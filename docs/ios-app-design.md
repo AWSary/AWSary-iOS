@@ -108,7 +108,7 @@ The service detail screen focuses on explanation and reuse:
 - Provides a Polly pronunciation action using an audio URL derived from the service icon name.
 - Shows an embedded YouTube player when the service has a video ID.
 
-The logo rendering is centralized through `AWSserviceImagePlaceHolderView` and related helper views. This matters because the same service icon presentation is reused across Glossary, Details, Game, Onboarding, About, App Clip, drag previews, and App Intents metadata.
+The logo rendering is centralized through `AWSserviceImagePlaceHolderView` and related helper views. This matters because the same service icon presentation is reused across Glossary, Details, Game, Onboarding, About, drag previews, and App Intents metadata.
 
 Client value:
 
@@ -228,7 +228,7 @@ The remote stats endpoint is:
 
 `https://api.awsary.com/app-stats`
 
-The main app caches this payload in SwiftData through `CachedAppStats`. On About open, it loads cached values first, then refreshes from the API if the cache is older than one hour. The App Clip has a separate simpler path that fetches app stats directly and does not share the main app's cached stats model.
+The main app caches this payload in SwiftData through `CachedAppStats`. On About open, it loads cached values first, then refreshes from the API if the cache is older than one hour.
 
 The app stats payload can control:
 
@@ -276,17 +276,6 @@ Client value:
 - Users can find app content from Spotlight without first opening AWSary.
 - Siri/Shortcuts can open specific content types.
 - Snippets make AWSary useful as an answer surface, not only as a destination app.
-
-## App Clip
-
-The App Clip target has its own entry point, `AWSaryAppClipApp`, and starts with `OnboardingView`. It configures RevenueCat and a SwiftData container for `SystemSetting`.
-
-The App Clip includes simplified versions of some shared surfaces:
-
-- About/Settings can show remote featured messages, update prompts, logo settings, feedback, why/how content, and legal links.
-- AAI Planner exists as a placeholder that explains the full app is required for the feature.
-
-The App Clip does not use the main app's full tab structure or cached app-stats model. It is a lighter entry point intended to demonstrate or route users toward the full app experience.
 
 ## Data Layer Summary
 
@@ -358,7 +347,6 @@ The design is functional and tool-oriented rather than marketing-first. The app 
 - Home depends on a remote trending endpoint and currently has no rich offline fallback beyond showing no loaded articles if the fetch fails.
 - The About screen still contains both the newer structured navigation sections and older settings/content sections. Future cleanup can remove duplicated legacy sections once parity is accepted.
 - Premium gating is currently concentrated around AAI Planner and merch discount behavior. Future premium features should preserve the app's core free reference value while expanding practical workflows.
-- The App Clip is intentionally lighter than the full app. Future work should decide whether it is primarily an onboarding surface, a focused glossary preview, or a conversion path for premium/full-app features.
 - The app has several strong content domains now: AWS services, Builder articles, community people, user groups, and instructor planning. Future navigation decisions should keep these domains coherent rather than adding unrelated tabs for every new idea.
 
 ## Short Description For LLM Context
