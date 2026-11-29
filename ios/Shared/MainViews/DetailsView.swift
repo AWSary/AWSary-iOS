@@ -7,7 +7,7 @@
 
 import SwiftUI
 import SwiftData
-import MarkdownUI
+import Textual
 import AVFoundation
 
 struct DetailsView: View {
@@ -68,8 +68,8 @@ struct DetailsView: View {
                }
             }
             Spacer()
-             Markdown(service.shortDesctiption)
-                 .textSelection(.enabled)
+             StructuredText(markdown: service.shortDesctiption)
+                 .textual.textSelection(.enabled)
                  .padding()
             Spacer()
             HStack{

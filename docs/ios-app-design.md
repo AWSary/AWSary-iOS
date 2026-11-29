@@ -101,7 +101,7 @@ The service detail screen focuses on explanation and reuse:
 
 - Shows the AWS service logo.
 - Shows the long service name and short name.
-- Renders the service description using MarkdownUI.
+- Renders the service description using Textual.
 - Allows text selection for the description.
 - Provides a copy action for the short description.
 - Supports drag-and-drop of the service description.
@@ -319,7 +319,7 @@ Packages and major frameworks:
 - SwiftUI for UI.
 - SwiftData for local persistence.
 - RevenueCat and RevenueCatUI for subscriptions and paywalls.
-- MarkdownUI for Markdown rendering.
+- Textual for Markdown rendering.
 - YouTubePlayerKit for embedded videos.
 - EventKit for calendar writes.
 - AppIntents and CoreSpotlight for system integration.
@@ -365,4 +365,4 @@ The design is functional and tool-oriented rather than marketing-first. The app 
 
 AWSary for iOS is a SwiftUI AWS companion app. It combines a bundled AWS service glossary with service icons, Markdown descriptions, copy/drag actions, pronunciation audio, and optional video explanations; a Home feed of trending AWS Builder Center articles; a Community tab for searchable AWS community members and global User Groups; unified in-app search across services, people, and user groups; App Intents and Spotlight indexing for opening AWS services, Heroes, and User Groups from system surfaces; a logo-recognition learning game; and an AAI Planner that writes AWS training module schedules into Calendar with some plans gated by RevenueCat premium.
 
-The main architecture is a tab-based SwiftUI app with local JSON-backed stores for glossary and community data, SwiftData for settings and cached remote app stats, RevenueCat for subscriptions, EventKit for calendar writing, MarkdownUI and YouTubePlayerKit for rich content, and deep links shared by App Intents, Spotlight, and in-app navigation. The app's value is not just marketing content: it is a practical reference and workflow tool for AWS consultants, instructors, builders, students, and community members.
+The main architecture is a tab-based SwiftUI app with local JSON-backed stores for glossary and community data, SwiftData for settings and cached remote app stats, RevenueCat for subscriptions, EventKit for calendar writing, Textual and YouTubePlayerKit for rich content, and deep links shared by App Intents, Spotlight, and in-app navigation. The app's value is not just marketing content: it is a practical reference and workflow tool for AWS consultants, instructors, builders, students, and community members.

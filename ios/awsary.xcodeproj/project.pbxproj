@@ -54,7 +54,7 @@
 		EE00CBB9296300C800FE3DCB /* AwsServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE00CBB8296300C800FE3DCB /* AwsServices.swift */; };
 		EE00CBBC29630AAF00FE3DCB /* MyYoutubePlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE00CBBB29630AAF00FE3DCB /* MyYoutubePlayer.swift */; };
 		EE04F9CA2B6E48A400B8AA78 /* Game.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE04F9C92B6E48A400B8AA78 /* Game.swift */; };
-		EE29922F29A3CB4E0071030A /* MarkdownUI in Frameworks */ = {isa = PBXBuildFile; productRef = EE29922E29A3CB4E0071030A /* MarkdownUI */; };
+		EE29922F29A3CB4E0071030A /* Textual in Frameworks */ = {isa = PBXBuildFile; productRef = EE29922E29A3CB4E0071030A /* Textual */; };
 		EE6A4ED32AA678EA009C1EB4 /* AWSserviceImagePlaceHolderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE6A4ED22AA678EA009C1EB4 /* AWSserviceImagePlaceHolderView.swift */; };
 		EE6EE5B22C19F6DF00F452E5 /* AAIEventData.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE6EE5B12C19F6DF00F452E5 /* AAIEventData.swift */; };
 		EE6EE5B62C19F6F900F452E5 /* TimeZoneInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE6EE5B52C19F6F900F452E5 /* TimeZoneInfo.swift */; };
@@ -165,7 +165,7 @@
 			files = (
 				34B8ABE12E4CDB0B0074B5C5 /* SDWebImageSwiftUI in Frameworks */,
 				34571B602E05BA83008B8BC2 /* RevenueCatUI in Frameworks */,
-				EE29922F29A3CB4E0071030A /* MarkdownUI in Frameworks */,
+				EE29922F29A3CB4E0071030A /* Textual in Frameworks */,
 				EEE7348F2889A72000718ACC /* YouTubePlayerKit in Frameworks */,
 				34571B5E2E05BA83008B8BC2 /* RevenueCat in Frameworks */,
 			);
@@ -469,7 +469,7 @@
 			name = "awsary (iOS)";
 			packageProductDependencies = (
 				EEE7348E2889A72000718ACC /* YouTubePlayerKit */,
-				EE29922E29A3CB4E0071030A /* MarkdownUI */,
+				EE29922E29A3CB4E0071030A /* Textual */,
 				34571B5D2E05BA83008B8BC2 /* RevenueCat */,
 				34571B5F2E05BA83008B8BC2 /* RevenueCatUI */,
 				34B8ABE02E4CDB0B0074B5C5 /* SDWebImageSwiftUI */,
@@ -504,7 +504,7 @@
 			mainGroup = EE00841D28820C8B003BA190;
 			packageReferences = (
 				EEE7348D2889A72000718ACC /* XCRemoteSwiftPackageReference "YouTubePlayerKit" */,
-				EE29922D29A3CB4E0071030A /* XCRemoteSwiftPackageReference "swift-markdown-ui" */,
+				EE29922D29A3CB4E0071030A /* XCRemoteSwiftPackageReference "textual" */,
 				34571B5C2E05BA83008B8BC2 /* XCRemoteSwiftPackageReference "purchases-ios-spm" */,
 				34B8ABDF2E4CDB0B0074B5C5 /* XCRemoteSwiftPackageReference "SDWebImageSwiftUI" */,
 			);
@@ -838,12 +838,12 @@
 				minimumVersion = 3.1.3;
 			};
 		};
-		EE29922D29A3CB4E0071030A /* XCRemoteSwiftPackageReference "swift-markdown-ui" */ = {
+		EE29922D29A3CB4E0071030A /* XCRemoteSwiftPackageReference "textual" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/gonzalezreal/swift-markdown-ui";
+			repositoryURL = "https://github.com/gonzalezreal/textual";
 			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 2.4.0;
+				kind = exactVersion;
+				version = 0.5.0;
 			};
 		};
 		EEE7348D2889A72000718ACC /* XCRemoteSwiftPackageReference "YouTubePlayerKit" */ = {
@@ -872,10 +872,10 @@
 			package = 34B8ABDF2E4CDB0B0074B5C5 /* XCRemoteSwiftPackageReference "SDWebImageSwiftUI" */;
 			productName = SDWebImageSwiftUI;
 		};
-		EE29922E29A3CB4E0071030A /* MarkdownUI */ = {
+		EE29922E29A3CB4E0071030A /* Textual */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = EE29922D29A3CB4E0071030A /* XCRemoteSwiftPackageReference "swift-markdown-ui" */;
-			productName = MarkdownUI;
+			package = EE29922D29A3CB4E0071030A /* XCRemoteSwiftPackageReference "textual" */;
+			productName = Textual;
 		};
 		EEE7348E2889A72000718ACC /* YouTubePlayerKit */ = {
 			isa = XCSwiftPackageProductDependency;
