@@ -3,15 +3,12 @@ import CoreSpotlight
 import Foundation
 import UniformTypeIdentifiers
 
-struct AWSUserGroupEntity: IndexedEntity, URLRepresentableEntity {
+struct AWSUserGroupEntity: IndexedEntity {
     static var typeDisplayRepresentation = TypeDisplayRepresentation(
         name: "AWS User Group",
         synonyms: ["AWS community group", "AWS meetup"]
     )
     static var defaultQuery = AWSUserGroupEntityQuery()
-    static var urlRepresentation: URLRepresentation {
-        "awsary://user-group/\(.id)"
-    }
 
     let id: String
     let name: String

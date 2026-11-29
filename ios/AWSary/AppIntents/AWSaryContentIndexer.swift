@@ -2,7 +2,7 @@ import CoreSpotlight
 import Foundation
 
 enum AWSaryContentIndexer {
-    private static let indexedContentVersionKey = "awsary.indexedContentVersion"
+    private static let indexedContentVersionKey = "awsary.indexedContentVersion.v2"
 
     static func scheduleIndexingIfNeeded() {
         Task.detached(priority: .utility) {
