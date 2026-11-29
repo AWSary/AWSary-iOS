@@ -6,7 +6,7 @@
 //
 
 import SwiftUI
-import MarkdownUI
+import Textual
 
 struct BCArticleDetails: View {
     var bcArticle: FeedContent
@@ -51,9 +51,8 @@ struct BCArticleDetails: View {
                         .padding(.horizontal)
                         
                         // MARK: Content
-                        Markdown(bcArticle.markdownDescription)
+                        StructuredText(markdown: bcArticle.markdownDescription)
                             .padding(.horizontal)
-                        //                    .markdownTheme(.gitHub)
                         //                    .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .background(Color(.systemGroupedBackground))
