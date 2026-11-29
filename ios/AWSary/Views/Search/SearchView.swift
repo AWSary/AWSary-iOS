@@ -128,14 +128,14 @@ struct SearchView: View {
         return nil
     }
 
-    private func autocompleteSuggestions(from results: [UnifiedSearchResult]) -> [String] {
+    private func autocompleteSuggestions(from results: [UnifiedSearchResult]) -> [UnifiedSearchResult] {
         var seenSuggestions = Set<String>()
 
         return Array(results.compactMap { result in
             let suggestion = result.suggestion
             let normalizedSuggestion = suggestion.localizedLowercase
             guard seenSuggestions.insert(normalizedSuggestion).inserted else { return nil }
-            return suggestion
+            return result
         }.prefix(3))
     }
 
@@ -288,7 +288,7 @@ private struct SearchDiscoveryCard: View {
 }
 
 private struct SearchSuggestionsView: View {
-    let suggestions: [String]
+    let suggestions: [UnifiedSearchResult]
     let topMatches: [UnifiedSearchResult]
     let onSelectSuggestion: (String) -> Void
 
@@ -296,12 +296,15 @@ private struct SearchSuggestionsView: View {
         List {
             if !suggestions.isEmpty {
                 Section("Suggestions") {
-                    ForEach(suggestions, id: \.self) { suggestion in
+                    ForEach(suggestions) { suggestion in
                         Button {
-                            onSelectSuggestion(suggestion)
+                            onSelectSuggestion(suggestion.suggestion)
                         } label: {
-                            Label(suggestion, systemImage: "magnifyingglass")
-                                .foregroundStyle(.primary)
+                            HStack(spacing: 12) {
+                                SearchResultImage(result: suggestion)
+                                Text(suggestion.suggestion)
+                                    .foregroundStyle(.primary)
+                            }
                         }
                     }
                 }
@@ -623,11 +626,61 @@ private struct UnifiedSearchResultLink: View {
     }
 }
 
+private struct SearchResultImage: View {
+    let result: UnifiedSearchResult
+    private let size: CGFloat = 40
+
+    var body: some View {
+        Group {
+            switch result {
+            case .service(let service):
+                let assetName = service.imageURL
+                    .replacingOccurrences(of: "https://static.tig.pt/awsary/logos/", with: "")
+                    .replacingOccurrences(of: ".svg", with: "")
+                if let image = UIImage(named: assetName) {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFit()
+                } else {
+                    fallbackImage("cloud", color: .orange)
+                }
+            case .member(let member):
+                remoteImage(member.imageURL, fallback: "person.crop.circle", color: .blue)
+                    .clipShape(Circle())
+            case .userGroup(let userGroup):
+                remoteImage(userGroup.imageURL, fallback: "person.3.fill", color: .orange)
+                    .clipShape(RoundedRectangle(cornerRadius: 7))
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+
+    private func remoteImage(_ urlString: String, fallback: String, color: Color) -> some View {
+        AsyncImage(url: URL(string: urlString)) { image in
+            image.resizable().scaledToFill()
+        } placeholder: {
+            fallbackImage(fallback, color: color)
+        }
+        .frame(width: size, height: size)
+        .clipped()
+    }
+
+    private func fallbackImage(_ systemName: String, color: Color) -> some View {
+        Image(systemName: systemName)
+            .font(.title3)
+            .foregroundStyle(color)
+            .frame(width: size, height: size)
+            .background(color.opacity(0.12))
+    }
+}
+
 private struct ServiceSearchResultRow: View {
     let service: awsService
 
     var body: some View {
-        Label {
+        HStack(spacing: 12) {
+            SearchResultImage(result: .service(service))
             VStack(alignment: .leading, spacing: 3) {
                 Text(service.longName)
                     .foregroundStyle(.primary)
@@ -638,9 +691,6 @@ private struct ServiceSearchResultRow: View {
                         .foregroundStyle(.secondary)
                 }
             }
-        } icon: {
-            Image(systemName: "cloud")
-                .foregroundStyle(.orange)
         }
     }
 }
@@ -649,14 +699,17 @@ private struct CommunitySearchResultRow: View {
     let member: CommunityMember
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Label(member.name, systemImage: "person.crop.circle")
-                .foregroundStyle(.primary)
+        HStack(spacing: 12) {
+            SearchResultImage(result: .member(member))
+            VStack(alignment: .leading, spacing: 4) {
+                Text(member.name)
+                    .foregroundStyle(.primary)
 
-            Text(memberSummary)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(2)
+                Text(memberSummary)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
         }
     }
 
@@ -671,14 +724,17 @@ private struct UserGroupSearchResultRow: View {
     let userGroup: CommunityUserGroup
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Label(userGroup.name, systemImage: "person.3.fill")
-                .foregroundStyle(.primary)
+        HStack(spacing: 12) {
+            SearchResultImage(result: .userGroup(userGroup))
+            VStack(alignment: .leading, spacing: 4) {
+                Text(userGroup.name)
+                    .foregroundStyle(.primary)
 
-            Text(userGroupSummary)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(2)
+                Text(userGroupSummary)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
         }
     }
 
